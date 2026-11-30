@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "client",
+  "title": "Rizamo Client",
+  "author": "Rizamo (https://rizamo.com)",
+  "description": "Rizamo's API client for server code, from the rizamo SDK, with errors in a shape a server action can return.",
+  "dependencies": [
+    "rizamo",
+    "server-only"
+  ],
+  "files": [
+    {
+      "path": "registry/rizamo/lib/rizamo/client.ts",
+      "content": "import \"server-only\";\n\nimport { RizamoClient, RizamoEnvironment, RizamoError } from \"rizamo\";\n\n// Rizamo's API client, for server code only: it holds your API key, which must never reach a browser.\n// Make a key in Rizamo (Developers, API keys) and put it in RIZAMO_API_KEY. RIZAMO_API_URL is optional, for another\n// environment than production. Docs: https://docs.rizamo.com\n\nlet client: RizamoClient | undefined;\n\n/** The server has no API key: a setup problem, not the person's. */\nexport class RizamoSetupError extends Error {\n  override name = \"RizamoSetupError\";\n}\n\n/** The client, made once per server process. */\nexport function rizamo(): RizamoClient {\n  if (client) return client;\n  const apiKey = process.env.RIZAMO_API_KEY;\n  if (!apiKey) throw new RizamoSetupError(\"RIZAMO_API_KEY is not set. Make an API key in Rizamo (Developers, API keys) and add it to your environment.\");\n  client = new RizamoClient({ apiKey, environment: process.env.RIZAMO_API_URL || RizamoEnvironment.Production });\n  return client;\n}\n\n/** An API error as Rizamo sends it: the HTTP status, a code to branch on, a message for a person, and the request's id. */\nexport type RizamoProblem = { status: number | null; code: string | null; message: string; requestId: string | null };\n\n/**\n * What went wrong, in a shape a server action can return to the browser. Rizamo's message says what to change; for a\n * key that does not work (401) or may not do this (403), and for anything else, the browser gets a plain message and\n * the details stay in your server's log.\n */\nexport function rizamoProblem(error: unknown): RizamoProblem {\n  if (error instanceof RizamoError) {\n    const body = (error.body ?? {}) as { error?: { code?: unknown; message?: unknown }; requestId?: unknown };\n    const status = error.statusCode ?? null;\n    const code = typeof body.error?.code === \"string\" ? body.error.code : null;\n    const requestId = typeof body.requestId === \"string\" ? body.requestId : (error.requestId ?? null);\n    const shown = status !== null && status >= 400 && status < 500 && status !== 401 && status !== 403 && typeof body.error?.message === \"string\";\n    if (!shown) console.error(\"Rizamo API error\", { status, code, requestId, message: error.message });\n    return { status, code, message: shown ? (body.error!.message as string) : \"Rizamo could not do this right now. Try again in a moment.\", requestId };\n  }\n  if (error instanceof RizamoSetupError) {\n    console.error(error.message);\n    return { status: null, code: null, message: \"Rizamo is not set up on this server yet.\", requestId: null };\n  }\n  console.error(\"Rizamo call failed\", error);\n  return { status: null, code: null, message: \"Rizamo could not be reached. Try again in a moment.\", requestId: null };\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "envVars": {
+    "RIZAMO_API_KEY": ""
+  },
+  "docs": "Set RIZAMO_API_KEY to an API key from Rizamo (Developers, API keys). It stays on the server.",
+  "categories": [
+    "social",
+    "api"
+  ],
+  "type": "registry:lib"
+}

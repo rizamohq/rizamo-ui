@@ -1,0 +1,145 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "rizamo",
+  "homepage": "https://github.com/rizamohq/rizamo-ui",
+  "items": [
+    {
+      "name": "post-preview",
+      "type": "registry:component",
+      "title": "Post Preview",
+      "description": "How a post looks on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube and Google Business Profile: feed posts, carousels, reels, stories, Shorts and documents. Pure UI, no account or API needed.",
+      "author": "Rizamo (https://rizamo.com)",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["https://rizamo.com/r/network-icon.json"],
+      "files": [
+        {
+          "path": "registry/rizamo/components/rizamo/post-preview.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["social", "preview"],
+      "docs": "Render <PostPreview network=\"instagram\" author={{ name: \"Café Lumen\", handle: \"cafelumen\" }} text=\"...\" media={[{ type: \"image\", url: \"...\" }]} />, or one network's component such as <TikTokPreview />. To publish the post, see https://docs.rizamo.com"
+    },
+    {
+      "name": "network-icon",
+      "type": "registry:component",
+      "title": "Network Icon",
+      "description": "The marks of the networks Rizamo publishes to, and the facts the previews use: each network's formats and caption limits, counted as the network counts them.",
+      "author": "Rizamo (https://rizamo.com)",
+      "files": [
+        {
+          "path": "registry/rizamo/components/rizamo/network-icon.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/rizamo/lib/rizamo/networks.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "categories": ["social", "icons"]
+    },
+    {
+      "name": "post-composer",
+      "type": "registry:block",
+      "title": "Post Composer",
+      "description": "A post composer: the text with each network's character count, a network picker, a media list and live previews of each network.",
+      "author": "Rizamo (https://rizamo.com)",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["button", "input", "textarea", "https://rizamo.com/r/post-preview.json", "https://rizamo.com/r/network-icon.json"],
+      "files": [
+        {
+          "path": "registry/rizamo/components/rizamo/post-composer.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["social", "form"],
+      "docs": "Render <PostComposer author={{ name: \"Café Lumen\" }} onSubmit={(draft) => ...} />. To save the draft in Rizamo, add @rizamo/publish-action."
+    },
+    {
+      "name": "client",
+      "type": "registry:lib",
+      "title": "Rizamo Client",
+      "description": "Rizamo's API client for server code, from the rizamo SDK, with errors in a shape a server action can return.",
+      "author": "Rizamo (https://rizamo.com)",
+      "dependencies": ["rizamo", "server-only"],
+      "files": [
+        {
+          "path": "registry/rizamo/lib/rizamo/client.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "envVars": {
+        "RIZAMO_API_KEY": ""
+      },
+      "categories": ["social", "api"],
+      "docs": "Set RIZAMO_API_KEY to an API key from Rizamo (Developers, API keys). It stays on the server."
+    },
+    {
+      "name": "connect-accounts-button",
+      "type": "registry:component",
+      "title": "Connect Accounts Button",
+      "description": "A button that gets a Rizamo connect link on the server and sends the person to it: they log in on Instagram, Facebook, TikTok, Threads, YouTube or Google Business Profile with no Rizamo account, and come back with their accounts connected.",
+      "author": "Rizamo (https://rizamo.com)",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["button", "https://rizamo.com/r/client.json", "https://rizamo.com/r/network-icon.json"],
+      "files": [
+        {
+          "path": "registry/rizamo/components/rizamo/connect-accounts-button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/rizamo/lib/rizamo/connect.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "envVars": {
+        "RIZAMO_PROFILE_ID": ""
+      },
+      "categories": ["social", "auth"],
+      "docs": "Render <ConnectAccountsButton network=\"instagram\" />. Edit authorize() in lib/rizamo/connect.ts to check who may connect accounts: on a paid plan each new account is charged at once. Docs: https://docs.rizamo.com/connecting-accounts"
+    },
+    {
+      "name": "publish-action",
+      "type": "registry:lib",
+      "title": "Publish Action",
+      "description": "A Next.js server action that creates a post through the rizamo SDK, as a draft unless asked otherwise, with an Idempotency-Key so a retry never posts twice.",
+      "author": "Rizamo (https://rizamo.com)",
+      "dependencies": ["rizamo"],
+      "registryDependencies": ["https://rizamo.com/r/client.json"],
+      "files": [
+        {
+          "path": "registry/rizamo/lib/rizamo/publish.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "envVars": {
+        "RIZAMO_PROFILE_ID": ""
+      },
+      "categories": ["social", "api"],
+      "docs": "Call createRizamoPost({ idempotencyKey, text, targets: [{ accountId }] }) from a form or an event handler. Edit authorize() in lib/rizamo/publish.ts to check who may post. Docs: https://docs.rizamo.com/publishing"
+    },
+    {
+      "name": "webhook-route",
+      "type": "registry:item",
+      "title": "Webhook Route",
+      "description": "A Next.js route handler for Rizamo's webhooks: it verifies the Standard Webhooks signature on the raw body (timestamp tolerance, constant-time compare) and hands typed events to your code.",
+      "author": "Rizamo (https://rizamo.com)",
+      "files": [
+        {
+          "path": "registry/rizamo/lib/rizamo/webhooks.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/rizamo/app/api/rizamo/webhooks/route.ts",
+          "type": "registry:file",
+          "target": "app/api/rizamo/webhooks/route.ts"
+        }
+      ],
+      "envVars": {
+        "RIZAMO_WEBHOOK_SECRET": ""
+      },
+      "categories": ["social", "webhooks"],
+      "docs": "Add https://<your app>/api/rizamo/webhooks as an endpoint in Rizamo (Developers, Webhooks) and set RIZAMO_WEBHOOK_SECRET to the whsec_ secret it shows once. Docs: https://docs.rizamo.com/webhooks"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "paths": {
+      "@/components/rizamo/*": ["./registry/rizamo/components/rizamo/*"],
+      "@/lib/rizamo/*": ["./registry/rizamo/lib/rizamo/*"],
+      "@/components/ui/*": ["./dev/components/ui/*"],
+      "@/lib/utils": ["./dev/lib/utils.ts"]
+    }
+  },
+  "include": ["registry", "dev", "test"]
+}
