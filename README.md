@@ -35,7 +35,7 @@ import { PostPreview } from "@/components/rizamo/post-preview";
 />;
 ```
 
-The connect button and the publish action are server actions: anyone who can open your app can call them, so edit `authorize()` in `lib/rizamo/connect.ts` and `lib/rizamo/publish.ts` to check your own session first. Give `createRizamoPost` one `idempotencyKey` per post (`crypto.randomUUID()` when the form opens) and the same key on a retry.
+The connect button and the publish action are server actions: anyone who can open your app can call them, so edit `authorize()` in `lib/rizamo/connect.ts` and `lib/rizamo/publish.ts` to check your own session first. Until you do, both work only while you develop (`next dev`) and refuse every call in a deployed app. Give `createRizamoPost` one `idempotencyKey` per post (`crypto.randomUUID()` when the form opens) and the same key on a retry.
 
 ## Develop
 

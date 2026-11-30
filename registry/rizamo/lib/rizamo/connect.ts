@@ -28,7 +28,7 @@ export type ConnectLinkResult = { ok: true; url: string; expiresAt: string } | {
 
 /**
  * Who may ask for a link: return why not, or null to allow. Anyone who can open your app can call a server action, so check
- * your own session here. Until you change it, everyone may.
+ * your own session here. Until you do, it works only while you develop (`next dev`), never in a deployed app.
  */
 async function authorize(input: ConnectLinkInput): Promise<string | null> {
   // For example, with your auth library:
@@ -36,7 +36,8 @@ async function authorize(input: ConnectLinkInput): Promise<string | null> {
   //   if (!session) return "Sign in first.";
   //   if (!(await mayUseProfile(session.user, input.profileId))) return "Not your profile.";
   void input;
-  return null;
+  if (process.env.NODE_ENV === "development") return null;
+  return "Edit authorize() in lib/rizamo/connect.ts to check who is signed in before they ask for a connect link.";
 }
 
 const refused = (message: string): ConnectLinkResult => ({ ok: false, error: { status: 400, code: "invalid_request", message, requestId: null } });

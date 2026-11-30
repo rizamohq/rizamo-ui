@@ -96,7 +96,7 @@
         "RIZAMO_PROFILE_ID": ""
       },
       "categories": ["social", "auth"],
-      "docs": "Render <ConnectAccountsButton network=\"instagram\" />. Edit authorize() in lib/rizamo/connect.ts to check who may connect accounts: on a paid plan each new account is charged at once. Docs: https://docs.rizamo.com/connecting-accounts"
+      "docs": "Render <ConnectAccountsButton network=\"instagram\" />. Edit authorize() in lib/rizamo/connect.ts to check who may connect accounts (until then it works only in next dev): on a paid plan each new account is charged at once. Docs: https://docs.rizamo.com/connecting-accounts"
     },
     {
       "name": "publish-action",
@@ -116,7 +116,7 @@
         "RIZAMO_PROFILE_ID": ""
       },
       "categories": ["social", "api"],
-      "docs": "Call createRizamoPost({ idempotencyKey, text, targets: [{ accountId }] }) from a form or an event handler. Edit authorize() in lib/rizamo/publish.ts to check who may post. Docs: https://docs.rizamo.com/publishing"
+      "docs": "Call createRizamoPost({ idempotencyKey, text, targets: [{ accountId }] }) from a form or an event handler. Edit authorize() in lib/rizamo/publish.ts to check who may post (until then it works only in next dev). Docs: https://docs.rizamo.com/publishing"
     },
     {
       "name": "webhook-route",
