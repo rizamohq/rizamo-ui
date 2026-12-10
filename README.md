@@ -2,7 +2,12 @@
 
 Social post previews, a post composer, and Next.js blocks to connect accounts, publish and receive webhooks with [Rizamo](https://rizamo.com), as a [shadcn/ui](https://ui.shadcn.com) registry.
 
-> Screenshot to add before publishing: the previews in light and dark (`docs/previews-light.png`, `docs/previews-dark.png`).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/previews-dark.jpg">
+  <img alt="Post previews for Instagram, TikTok, Threads and LinkedIn" src="docs/previews-light.jpg" width="570">
+</picture>
+
+Try them without installing anything at [rizamo.com/tools/post-preview](https://rizamo.com/tools/post-preview/).
 
 ## Install
 

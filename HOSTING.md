@@ -61,6 +61,6 @@ One pull request to [shadcn-ui/ui](https://github.com/shadcn-ui/ui), from Agrafa
 ```
 
 - `name` matches `registry.json`'s `"name": "rizamo"`, which Registry Health checks.
-- `homepage` can move to the free post preview page on rizamo.com once it exists (ADR 0061, I6).
+- `homepage` stays this repo: its README covers all seven items and links the free preview page (rizamo.com/tools/post-preview), which only shows `post-preview`.
 - The logo is the one-colour mark (`brand/logo/mark-mono-root.svg`) with `fill='var(--foreground)'`, as most entries draw theirs, so it follows the directory's theme.
 - Requirements from shadcn's docs, met: open source and public, valid `registry.json`, flat (`/registry.json` and `/{name}.json` at the root), and no `content` in `registry.json`'s `files` (`shadcn build` leaves it out).
