@@ -40,6 +40,24 @@ import { PostPreview } from "@/components/rizamo/post-preview";
 />;
 ```
 
+`<PostComposer />`, here in a new shadcn/ui app with its default theme:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/composer-dark.jpg">
+  <img alt="Post composer with networks, text counts, media and a live Instagram preview" src="docs/composer-light.jpg" width="760">
+</picture>
+
+```tsx
+import { PostComposer } from "@/components/rizamo/post-composer";
+
+<PostComposer
+  author={{ name: "Café Lumen", handle: "cafelumen" }}
+  onSubmit={async (draft) => {
+    // draft.text, draft.networks, draft.formats and draft.media; save it with publish-action's createRizamoPost
+  }}
+/>;
+```
+
 The connect button and the publish action are server actions: anyone who can open your app can call them, so edit `authorize()` in `lib/rizamo/connect.ts` and `lib/rizamo/publish.ts` to check your own session first. Until you do, both work only while you develop (`next dev`) and refuse every call in a deployed app. Give `createRizamoPost` one `idempotencyKey` per post (`crypto.randomUUID()` when the form opens) and the same key on a retry.
 
 ## Develop
