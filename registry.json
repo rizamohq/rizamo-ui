@@ -78,9 +78,9 @@
       "name": "connect-accounts-button",
       "type": "registry:component",
       "title": "Connect Accounts Button",
-      "description": "A button that gets a Rizamo connect link on the server and sends the person to it: they log in on Instagram, Facebook, TikTok, Threads, YouTube or Google Business Profile with no Rizamo account, and come back with their accounts connected.",
+      "description": "A button that gets a Rizamo connect link on the server and sends the person to it: they log in on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube or Google Business Profile with no Rizamo account, and come back with their accounts connected.",
       "author": "Rizamo (https://rizamo.com)",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "rizamo@^1.19.0"],
       "registryDependencies": ["button", "https://rizamo.com/r/client.json", "https://rizamo.com/r/network-icon.json"],
       "files": [
         {

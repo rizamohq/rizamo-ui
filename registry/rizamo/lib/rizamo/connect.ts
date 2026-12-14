@@ -9,10 +9,10 @@ import { rizamo, type RizamoProblem, rizamoProblem } from "@/lib/rizamo/client";
 // Anyone who can open your app can call a server action. Edit `authorize` below to check that the person signed in
 // may connect accounts to this profile: on a paid plan each new account is charged to the card on file at once.
 
-/** The networks a connect link offers. LinkedIn connects in Rizamo's web app only, as LinkedIn's terms ask. */
-export type ConnectNetwork = "instagram" | "facebook" | "tiktok" | "threads" | "youtube" | "google";
+/** The networks a connect link offers. LinkedIn: the person's own profile and the Pages they hold a posting role on. */
+export type ConnectNetwork = "instagram" | "facebook" | "tiktok" | "threads" | "linkedin" | "youtube" | "google";
 
-const CONNECT_NETWORKS: readonly ConnectNetwork[] = ["instagram", "facebook", "tiktok", "threads", "youtube", "google"];
+const CONNECT_NETWORKS: readonly ConnectNetwork[] = ["instagram", "facebook", "tiktok", "threads", "linkedin", "youtube", "google"];
 
 export type ConnectLinkInput = {
   network: ConnectNetwork;
@@ -46,7 +46,7 @@ export async function createConnectLink(input: ConnectLinkInput): Promise<Connec
   const denied = await authorize(input);
   if (denied) return { ok: false, error: { status: 403, code: "forbidden", message: denied, requestId: null } };
   // The browser sends these: take nothing on trust.
-  if (!CONNECT_NETWORKS.includes(input?.network)) return refused(`Pick one of ${CONNECT_NETWORKS.join(", ")}. LinkedIn connects in Rizamo's web app only.`);
+  if (!CONNECT_NETWORKS.includes(input?.network)) return refused(`Pick one of ${CONNECT_NETWORKS.join(", ")}.`);
   const profileId = input.profileId ?? process.env.RIZAMO_PROFILE_ID;
   if (!input.connectionId && !profileId) return refused("No profile: pass profileId, or set RIZAMO_PROFILE_ID on the server.");
   try {
