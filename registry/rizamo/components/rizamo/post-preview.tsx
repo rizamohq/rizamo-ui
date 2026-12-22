@@ -5,10 +5,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Ellipsis,
+  Eye,
   FileText,
   Globe,
+  Hash,
   Heart,
   MessageCircle,
+  MessagesSquare,
   Music2,
   Play,
   Repeat2,
@@ -19,6 +22,7 @@ import {
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NetworkIcon } from "@/components/rizamo/network-icon";
 import {
+  filesShown,
   formatCompact,
   formatNumber,
   INSTAGRAM_FEED_RATIO,
@@ -41,7 +45,7 @@ import { cn } from "@/lib/utils";
 export type PostPreviewAuthor = {
   /** The account's display name: "Café Lumen". */
   name: string;
-  /** The account's handle, with or without @. Instagram, TikTok and Threads show it; the others show the name. */
+  /** The account's handle, with or without @. Instagram, TikTok, Threads, X and Bluesky show it; the others show the name. */
   handle?: string;
   /** The account's picture. Initials show while it is missing or when it fails to load. */
   avatarUrl?: string | null;
@@ -74,7 +78,7 @@ export type PostPreviewProps = {
   cover?: VideoCover;
   likes?: number;
   comments?: number;
-  /** Threads: the posts after the first, each shown under the one before. */
+  /** Threads, X and Bluesky: the posts after the first, each shown under the one before. */
   chain?: string[];
   /** Threads' options that show on the post: its topic, a poll's answers, a link card's address. */
   threads?: { topicTag?: string; poll?: string[]; linkAttachment?: string };
@@ -82,6 +86,13 @@ export type PostPreviewProps = {
   title?: string;
   /** Google Business Profile: the location's name, an event's or offer's title and dates, its button, an offer's coupon and terms. */
   google?: { name?: string; title?: string; when?: string; button?: string; coupon?: string; terms?: string };
+  /** Telegram: the channel's subscribers, in its bar, and the message's views. */
+  telegram?: { subscribers?: number; views?: number };
+  /**
+   * Discord: the channel's name, and a forum or media channel's post, its title and tags. A title makes it a forum post.
+   * The message shows the author's name and picture: the server's, as Rizamo sends it.
+   */
+  discord?: { channel?: string; title?: string; tags?: string[] };
   className?: string;
 };
 
@@ -111,8 +122,14 @@ export function PostPreview(props: PostPreviewProps) {
       return <Facebook {...shown} />;
     case "threads":
     case "x":
-      // X is not live in Rizamo yet: it shows as a text-first thread, as Threads does.
+      // X: a text-first post with its thread, drawn as Threads' as Rizamo's own composer does.
       return <Threads {...shown} />;
+    case "bluesky":
+      return <Bluesky {...shown} />;
+    case "telegram":
+      return <Telegram {...shown} />;
+    case "discord":
+      return <Discord {...shown} />;
     case "pinterest":
       return <Pinterest {...shown} />;
     case "youtube":
@@ -131,6 +148,9 @@ export const YouTubePreview = (props: NetworkPreviewProps) => <PostPreview netwo
 export const GoogleBusinessPreview = (props: NetworkPreviewProps) => <PostPreview network="google" {...props} />;
 export const PinterestPreview = (props: NetworkPreviewProps) => <PostPreview network="pinterest" {...props} />;
 export const XPreview = (props: NetworkPreviewProps) => <PostPreview network="x" {...props} />;
+export const BlueskyPreview = (props: NetworkPreviewProps) => <PostPreview network="bluesky" {...props} />;
+export const TelegramPreview = (props: NetworkPreviewProps) => <PostPreview network="telegram" {...props} />;
+export const DiscordPreview = (props: NetworkPreviewProps) => <PostPreview network="discord" {...props} />;
 
 /** The handle without its @: "cafelumen". From the name when there is none. */
 const handleOf = (author: PostPreviewAuthor) => (author.handle?.trim() || author.name.toLowerCase().replace(/[^\p{L}\p{N}._]+/gu, "")).replace(/^@/, "");
@@ -572,6 +592,41 @@ function Collage({ media }: { media: PostPreviewMedia[] }) {
   );
 }
 
+/** `count` rows of `size` files. */
+const rows = (count: number, size: number) => Array.from({ length: count }, () => size);
+
+/**
+ * Several files in one message, as Discord, Telegram and Bluesky lay them out: two side by side, three with the first
+ * tall on the left, four in a square, more in rows of three under a first row of what is left over. One file keeps its
+ * own shape, between `min` and `max`.
+ */
+function Mosaic({ files, cover, min = 3 / 4, max = 1.91, className }: { files: PostPreviewMedia[]; cover?: VideoCover; min?: number; max?: number; className?: string }) {
+  const [first] = files;
+  if (!first) return null;
+  if (files.length === 1) return <Shaped file={first} cover={cover} min={min} max={max} className={className} />;
+  const tile = (m: PostPreviewMedia, i: number, span?: string) => (
+    <div key={i} className={cn("relative min-h-0 overflow-hidden", span)}>
+      <Media file={m} label={nth(i, files.length)} className="h-full" />
+    </div>
+  );
+  if (files.length === 3) {
+    return <div className={cn("grid aspect-[3/2] grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden", className)}>{files.map((m, i) => tile(m, i, i === 0 ? "row-span-2" : undefined))}</div>;
+  }
+  const rest = files.length % 3;
+  const sizes = files.length === 2 || files.length === 4 ? rows(files.length / 2, 2) : [...(rest ? [rest] : []), ...rows(Math.floor(files.length / 3), 3)];
+  const starts = sizes.map((_, r) => sizes.slice(0, r).reduce((a, b) => a + b, 0));
+  return (
+    <div className={cn("space-y-0.5 overflow-hidden", className)}>
+      {sizes.map((n, r) => (
+        // Square tiles, a row of one wide.
+        <div key={r} className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, aspectRatio: n === 1 ? 16 / 9 : n }}>
+          {files.slice(starts[r], starts[r]! + n).map((m, k) => tile(m, starts[r]! + k))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Instagram's feed takes images within a range of shapes (`INSTAGRAM_FEED_RATIO`). Rizamo sends one outside it whole
  * over a blurred copy of itself, and the preview shows it the same way. Video keeps its shape.
@@ -946,6 +1001,145 @@ function Threads({ author, text, media, cover, likes, comments, chain = [], thre
       {parts.map((part, i) => (
         <div key={i}>{post(part, false, i === parts.length - 1)}</div>
       ))}
+    </Frame>
+  );
+}
+
+/**
+ * Bluesky's feed: the name, the handle and the time on one line, the text, then one picture or video at its own shape,
+ * or 2 to 4 pictures laid out together, and the reply, repost and like counts. A thread's posts follow, each a reply
+ * under the one before. A handle without a domain shows as Bluesky's own, `name.bsky.social`.
+ */
+function Bluesky({ format, author, text, media, cover, likes, comments, chain = [], className }: Shown) {
+  const handle = handleOf(author);
+  const shownHandle = handle.includes(".") ? handle : `${handle}.bsky.social`;
+  const files = filesShown("bluesky", format, media);
+  const parts = chain.filter((p) => p.trim());
+  const post = (body: string, first: boolean, last: boolean) => (
+    <div className="flex gap-2.5">
+      <div className="flex flex-col items-center">
+        <Avatar author={author} size={40} />
+        {!last && <span className="mt-1.5 w-0.5 flex-1 rounded-full bg-border" />}
+      </div>
+      <div className={cn("min-w-0 flex-1 space-y-1.5", !last && "pb-3")}>
+        <div className="flex min-w-0 items-baseline gap-1 leading-tight">
+          <span className="truncate font-semibold">{author.name}</span>
+          <span className="truncate text-muted-foreground">@{shownHandle}</span>
+          <span className="shrink-0 text-muted-foreground">· now</span>
+        </div>
+        <p className="leading-snug break-words whitespace-pre-line">{body}</p>
+        {first && files.length > 0 && <Mosaic files={files} cover={cover} className="mt-2 rounded-xl border" />}
+        <div className="flex items-center justify-between pt-1 pr-6 text-[13px] text-muted-foreground [&_svg]:size-[18px] [&>span]:flex [&>span]:items-center [&>span]:gap-1">
+          <span>
+            <MessageCircle /> {first && comments ? formatCompact(comments) : ""}
+          </span>
+          <span>
+            <Repeat2 />
+          </span>
+          <span>
+            <Heart /> {first && likes ? formatCompact(likes) : ""}
+          </span>
+          <span>
+            <Ellipsis />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+  return (
+    <Frame className={cn("max-w-[400px] px-3 py-3", className)}>
+      {post(text, true, parts.length === 0)}
+      {parts.map((part, i) => (
+        <div key={i}>{post(part, false, i === parts.length - 1)}</div>
+      ))}
+    </Frame>
+  );
+}
+
+/**
+ * A message in a Telegram channel: the channel's bar, then the message as a bubble on the chat's wallpaper, its files on
+ * top (an album laid out together), the text, and the views and the time in the corner.
+ */
+function Telegram({ format, author, text, media, cover, telegram, className }: Shown) {
+  const files = filesShown("telegram", format, media);
+  const subscribers = telegram?.subscribers;
+  const views = telegram?.views;
+  return (
+    <Frame className={cn("max-w-[380px]", className)}>
+      <div className="flex items-center gap-2.5 border-b px-3 py-2">
+        <Avatar author={author} size={36} />
+        <div className="min-w-0 leading-tight">
+          <div className="truncate font-semibold">{author.name}</div>
+          <div className="text-[12.5px] text-muted-foreground">{subscribers === undefined ? "channel" : `${formatNumber(subscribers)} ${subscribers === 1 ? "subscriber" : "subscribers"}`}</div>
+        </div>
+        <Ellipsis className="ml-auto size-4 text-muted-foreground" />
+      </div>
+      <div className="bg-[#cfdcb8] px-3 py-4 dark:bg-[#0e1621]">
+        <div className="max-w-[88%] overflow-hidden rounded-2xl rounded-bl-sm bg-white text-black shadow-sm dark:bg-[#182533] dark:text-white">
+          {files.length > 0 && <Mosaic files={files} cover={cover} />}
+          <div className="px-3 pt-1.5 pb-1.5">
+            {text && <p className="leading-snug break-words whitespace-pre-line">{text}</p>}
+            <div className="flex items-center justify-end gap-1 text-[11.5px] text-black/45 dark:text-white/50">
+              {views !== undefined && (
+                <>
+                  <Eye className="size-3.5" />
+                  {formatCompact(views)}
+                </>
+              )}
+              <span className="ml-1">now</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/**
+ * A Discord message as its channel shows it: the server and the channel in the bar, then the message under its sender,
+ * the server's name and picture as Rizamo sends it, with Discord's APP tag, the text, and its files laid out together.
+ * With a title it is a forum or media channel's post: its title and tags above the message.
+ */
+function Discord({ format, author, text, media, cover, discord, className }: Shown) {
+  const files = filesShown("discord", format, media);
+  const title = discord?.title?.trim();
+  const tags = (discord?.tags ?? []).map((t) => t.trim()).filter(Boolean);
+  const channel = discord?.channel?.trim().replace(/^#/, "") || (title ? "forum" : "general");
+  return (
+    <Frame className={cn("max-w-[420px]", className)}>
+      <div className="flex min-w-0 items-center gap-1.5 border-b px-3 py-2 text-[13px]">
+        <Avatar author={author} size={20} square />
+        <span className="truncate font-semibold">{author.name}</span>
+        <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
+        {title ? <MessagesSquare className="size-4 shrink-0 text-muted-foreground" /> : <Hash className="size-4 shrink-0 text-muted-foreground" />}
+        <span className="truncate font-semibold">{channel}</span>
+      </div>
+      {title && (
+        <div className="space-y-2 px-4 pt-3">
+          <div className="text-lg leading-snug font-bold break-words">{title}</div>
+          {tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {tags.map((tag, i) => (
+                <span key={i} className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="flex gap-3 px-4 py-3">
+        <Avatar author={author} size={40} />
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex min-w-0 items-center gap-1.5 leading-tight">
+            <span className="truncate font-semibold">{author.name}</span>
+            <span className="shrink-0 rounded-sm bg-[#5865f2] px-1 py-px text-[10px] leading-tight font-semibold text-white">APP</span>
+            <span className="shrink-0 text-xs text-muted-foreground">Today</span>
+          </div>
+          {text && <p className="leading-snug break-words whitespace-pre-line">{text}</p>}
+          {files.length > 0 && <Mosaic files={files} cover={cover} min={1 / 2} max={2} className="mt-1.5 rounded-lg" />}
+        </div>
+      </div>
     </Frame>
   );
 }
