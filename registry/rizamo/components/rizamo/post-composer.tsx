@@ -122,7 +122,9 @@ export function PostComposer({
   }, []);
 
   const active = shown && networks.includes(shown) ? shown : (networks[0] ?? null);
-  const counts = networks.map((n) => ({ network: n, length: textLength(n, text), limit: charLimit(n, formats[n] ?? "feed") }));
+  // Telegram takes a shorter text under files (a caption): the limit counts the files that go, PDFs only to LinkedIn.
+  const fileCount = (n: Network) => media.filter((m) => n === "linkedin" || m.type !== "document").length;
+  const counts = networks.map((n) => ({ network: n, length: textLength(n, text), limit: charLimit(n, formats[n] ?? "feed", fileCount(n)) }));
   const over = counts.filter((c) => c.length > c.limit);
   const empty = !text.trim() && media.length === 0;
 

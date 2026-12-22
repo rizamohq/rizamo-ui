@@ -55,7 +55,7 @@ One pull request to [shadcn-ui/ui](https://github.com/shadcn-ui/ui), from Agrafa
   "name": "@rizamo",
   "homepage": "https://github.com/rizamohq/rizamo-ui",
   "url": "https://rizamo.com/r/{name}.json",
-  "description": "Social post previews for Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube and Google Business Profile, a post composer, and Next.js blocks to connect accounts, publish through the Rizamo API and verify its webhooks.",
+  "description": "Social post previews for Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, X, Bluesky, Telegram and Discord, a post composer, and Next.js blocks to connect accounts, publish through the Rizamo API and verify its webhooks.",
   "logo": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='8 8 48 48' fill='var(--foreground)'><title>Rizamo</title><path d='M18 56A10 10 0 0 1 8 46V18A10 10 0 0 1 18 8H46A10 10 0 0 1 46 28H38A10 10 0 0 0 28 38V46A10 10 0 0 1 18 56Z'/><circle cx='18' cy='18' r='10'/></svg>"
 }
 ```

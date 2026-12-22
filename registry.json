@@ -7,7 +7,7 @@
       "name": "post-preview",
       "type": "registry:component",
       "title": "Post Preview",
-      "description": "How a post looks on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube and Google Business Profile: feed posts, carousels, reels, stories, Shorts and documents. Pure UI, no account or API needed.",
+      "description": "How a post looks on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, X, Bluesky, Telegram and Discord: feed posts, carousels, reels, stories, Shorts, documents, channel messages and forum posts. Pure UI, no account or API needed.",
       "author": "Rizamo (https://rizamo.com)",
       "dependencies": ["lucide-react"],
       "registryDependencies": ["https://rizamo.com/r/network-icon.json"],

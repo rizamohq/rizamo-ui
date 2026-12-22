@@ -21,7 +21,7 @@ Once `@rizamo` is in the [shadcn directory](https://ui.shadcn.com/docs/directory
 
 | Item | What it adds | Needs |
 | --- | --- | --- |
-| `post-preview` | `<PostPreview network="instagram" ... />` and one component per network: Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile (Pinterest and X coming). Feed posts, carousels, reels, stories, Shorts, documents. | Nothing: no account or API |
+| `post-preview` | `<PostPreview network="instagram" ... />` and one component per network: Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, X, Bluesky, Telegram, Discord (Pinterest coming). Feed posts, carousels, reels, stories, Shorts, documents, channel messages and forum posts. | Nothing: no account or API |
 | `post-composer` | `<PostComposer />`: the text with each network's character count, a network picker, a media list and live previews | Nothing |
 | `network-icon` | `<NetworkIcon />` and each network's formats and caption limits | Nothing |
 | `connect-accounts-button` | `<ConnectAccountsButton network="instagram" />`: a connect link made on your server; the person logs in on the network with no Rizamo account | `RIZAMO_API_KEY`, `RIZAMO_PROFILE_ID` |
