@@ -39,6 +39,7 @@ describe("networks", () => {
     const video = { type: "video" as const };
     expect(filesShown("bluesky", "feed", [image, image, image, image, image])).toHaveLength(4);
     expect(filesShown("bluesky", "feed", [video, image])).toEqual([video]);
+    expect(filesShown("instagram", "carousel", Array.from({ length: 22 }, () => image))).toHaveLength(20);
     expect(filesShown("telegram", "feed", Array.from({ length: 12 }, () => image))).toHaveLength(10);
     expect(filesShown("discord", "feed", [image, video, image])).toEqual([image, video, image]);
   });

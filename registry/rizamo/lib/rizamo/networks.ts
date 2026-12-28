@@ -1,5 +1,5 @@
 // The networks Rizamo publishes to, and the few rules the previews and the composer need.
-// Copied from Rizamo's own rules (packages/facts in Rizamo's code, as of 2026-12-22); the public pages are
+// Copied from Rizamo's own rules (packages/facts in Rizamo's code, as of 2026-12-28); the public pages are
 // https://docs.rizamo.com/channels. When you publish, the API checks every rule again and answers with what to change.
 
 export type Network = "instagram" | "facebook" | "tiktok" | "threads" | "linkedin" | "youtube" | "google" | "pinterest" | "x" | "bluesky" | "telegram" | "discord";
@@ -139,8 +139,8 @@ export type MediaCount = { min: number; max: number; types: readonly MediaKind[]
 
 export const FORMAT_MEDIA: Record<Network, Partial<Record<PostFormat, MediaCount>>> = {
   instagram: {
-    feed: { min: 1, max: 10, types: ["image", "video"] },
-    carousel: { min: 2, max: 10, types: ["image", "video"] },
+    feed: { min: 1, max: 20, types: ["image", "video"] },
+    carousel: { min: 2, max: 20, types: ["image", "video"] },
     reel: { min: 1, max: 1, types: ["video"] },
     story: { min: 1, max: 1, types: ["image", "video"] },
   },
